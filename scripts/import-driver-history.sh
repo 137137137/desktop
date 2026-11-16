@@ -13,7 +13,7 @@
 #
 # To redo after the OpenShell stack merges: start a new branch from the scaffolding commit
 # (the one before the previous import), then run this with the merge commit on main as <rev>.
-# Afterwards re-apply the adaptation (see scripts/adapt-docker-driver.sh).
+# Afterwards re-apply the adaptation (see scripts/adapt-crate.sh <crate>).
 #
 # git-filter-repo is taken from $FILTER_REPO, else `git filter-repo`, else uvx.
 set -euo pipefail
