@@ -35,6 +35,8 @@ elif git filter-repo --version >/dev/null 2>&1; then FR=(git filter-repo)
 else FR=(uvx --from git-filter-repo git-filter-repo); fi
 
 WORK=$(mktemp -d)
+# the scratch clone carries its own mise.toml; do not let a mise shim refuse to run in it
+export MISE_TRUSTED_CONFIG_PATHS="$WORK"
 trap 'rm -rf "$WORK"' EXIT
 git clone --no-local --quiet "$SRC" "$WORK/clone"
 # also fetch the source's remote-tracking refs and tags so <rev> resolves on unmerged branches
