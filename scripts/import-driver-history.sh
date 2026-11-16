@@ -11,8 +11,8 @@
 # layout here matches OpenShell), then merged into the current branch with
 # --allow-unrelated-histories. The merge commit records the source rev.
 #
-# To redo after the OpenShell stack merges: start a new branch from the commit
-# before the previous import, then run this with the merge commit on main as <rev>.
+# To redo after the OpenShell stack merges: start a new branch from the scaffolding commit
+# (the one before the previous import), then run this with the merge commit on main as <rev>.
 # Afterwards re-apply the adaptation (see scripts/adapt-docker-driver.sh).
 #
 # git-filter-repo is taken from $FILTER_REPO, else `git filter-repo`, else uvx.
