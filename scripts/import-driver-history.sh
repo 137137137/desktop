@@ -37,6 +37,8 @@ else FR=(uvx --from git-filter-repo git-filter-repo); fi
 WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
 git clone --no-local --quiet "$SRC" "$WORK/clone"
+# also fetch the source's remote-tracking refs and tags so <rev> resolves on unmerged branches
+git -C "$WORK/clone" fetch --quiet "$SRC" '+refs/remotes/*:refs/src/remotes/*' '+refs/heads/*:refs/src/heads/*' 2>/dev/null || true
 (
   cd "$WORK/clone"
   git checkout --quiet --detach "$REV"
