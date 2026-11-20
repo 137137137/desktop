@@ -147,7 +147,11 @@ jobs:
       - uses: Swatinem/rust-cache@bc2d2e71bd35c5549942babaa51a89c586b981d1 # v2.8.1
         with:
           key: vm-driver-${{ matrix.triple }}
+      # The runtime is still OpenShell's release: this repository's own release workflow only
+      # builds Linux x86_64 and has not been run yet. Point this at this repository once it has.
       - name: Download the VM runtime
+        env:
+          VM_RUNTIME_REPOSITORY: NVIDIA/OpenShell
         run: tasks/scripts/vm/download-kernel-runtime.sh --platform ${{ matrix.platform }}
       # The guest is always Linux musl, whatever the host.
       - name: Download openshell-sandbox, openshell-supervisor and openshell-vm-init

@@ -8,10 +8,10 @@ name: Release VM Kernel
 # rolling "vm-runtime" GitHub Release and consumed by normal dev/tag release
 # workflows when building the openshell-driver-vm binary.
 #
-# The Linux kernel is compiled once on aarch64 Linux.  The resulting kernel.c
-# (a C source file containing the kernel as a byte array) is shared with the
-# macOS job, which only needs to compile it into a .dylib — no krunvm, no
-# Fedora VM, no kernel rebuild.  This cuts macOS CI from ~45 min to ~5 min.
+# Only Linux x86_64 is built for now. The macOS and Linux aarch64 runtimes need an arm64 Linux
+# runner (the aarch64 kernel is built there and its kernel.c is compiled into the macOS dylib),
+# and arm64 hosted runners are not free on private repositories. Re-add those jobs, from
+# OpenShell's release-vm-kernel.yml, once this repository is public.
 #
 # This workflow runs on demand when kernel config or pins change. It is
 # intentionally decoupled from the per-commit VM binary build because the
@@ -35,71 +35,12 @@ defaults:
 
 jobs:
   # ---------------------------------------------------------------------------
-  # Linux ARM64 — native kernel + libkrun build (also exports kernel.c)
-  # ---------------------------------------------------------------------------
-  build-runtime-linux-arm64:
-    name: Build Runtime (Linux ARM64)
-    runs-on: linux-arm64-cpu8
-    timeout-minutes: 60
-    container:
-      image: ghcr.io/nvidia/openshell/ci:9cb72baa2e61a1b5f12407e6e82da7fdba0aa722@sha256:67a9a0c32cb99825e6d3e9d9eec45d67149ea1ff7c11a1b1e1b3480d2d3df684
-      credentials:
-        username: ${{ github.actor }}
-        password: ${{ secrets.GITHUB_TOKEN }}
-      options: --privileged
-    env:
-      MISE_GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Mark workspace safe for git
-        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
-
-      - name: Build libkrunfw + libkrun from source
-        run: tasks/scripts/vm/build-libkrun.sh
-
-      - name: Package runtime tarball
-        run: |
-          tasks/scripts/vm/package-vm-runtime.sh \
-            --platform linux-aarch64 \
-            --build-dir target/libkrun-build \
-            --output artifacts/vm-runtime-linux-aarch64.tar.zst
-
-      - name: Upload runtime artifact
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
-        with:
-          name: vm-runtime-linux-arm64
-          path: artifacts/vm-runtime-linux-aarch64.tar.zst
-          retention-days: 5
-
-      # Export kernel.c + ABI_VERSION for the macOS job.  kernel.c contains
-      # the aarch64 Linux kernel as a byte array — it is OS-agnostic and can
-      # be compiled into a .dylib by Apple's cc without rebuilding the kernel.
-      - name: Upload kernel.c for macOS build
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
-        with:
-          name: kernel-c-arm64
-          path: |
-            target/libkrun-build/kernel.c
-            target/libkrun-build/ABI_VERSION
-            target/libkrun-build/provenance.json
-          retention-days: 1
-
-  # ---------------------------------------------------------------------------
   # Linux AMD64 — native kernel + libkrun build
   # ---------------------------------------------------------------------------
   build-runtime-linux-amd64:
     name: Build Runtime (Linux AMD64)
-    runs-on: linux-amd64-cpu8
+    runs-on: ubuntu-24.04
     timeout-minutes: 60
-    container:
-      image: ghcr.io/nvidia/openshell/ci:9cb72baa2e61a1b5f12407e6e82da7fdba0aa722@sha256:67a9a0c32cb99825e6d3e9d9eec45d67149ea1ff7c11a1b1e1b3480d2d3df684
-      credentials:
-        username: ${{ github.actor }}
-        password: ${{ secrets.GITHUB_TOKEN }}
-      options: --privileged
-    env:
-      MISE_GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -124,57 +65,12 @@ jobs:
           retention-days: 5
 
   # ---------------------------------------------------------------------------
-  # macOS ARM64 — uses pre-built kernel.c from Linux ARM64 job
-  # ---------------------------------------------------------------------------
-  build-runtime-macos-arm64:
-    name: Build Runtime (macOS ARM64)
-    needs: [build-runtime-linux-arm64]
-    runs-on: macos-latest-xlarge
-    timeout-minutes: 30
-    env:
-      RUSTC_WRAPPER: ""
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Install dependencies
-        run: |
-          set -euo pipefail
-          curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain 1.95.0
-          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
-          brew install lld dtc xz
-
-      - name: Download pre-built kernel.c
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
-        with:
-          name: kernel-c-arm64
-          path: target/kernel-artifact
-
-      - name: Build libkrunfw + libkrun from pre-built kernel
-        run: tasks/scripts/vm/build-libkrun-macos.sh --kernel-dir target/kernel-artifact
-
-      - name: Package runtime tarball
-        env:
-          CUSTOM_PROVENANCE_DIR: target/kernel-artifact
-        run: |
-          tasks/scripts/vm/package-vm-runtime.sh \
-            --platform darwin-aarch64 \
-            --build-dir target/libkrun-build \
-            --output artifacts/vm-runtime-darwin-aarch64.tar.zst
-
-      - name: Upload artifact
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
-        with:
-          name: vm-runtime-macos-arm64
-          path: artifacts/vm-runtime-darwin-aarch64.tar.zst
-          retention-days: 5
-
-  # ---------------------------------------------------------------------------
   # Upload all runtime tarballs to the vm-runtime rolling release
   # ---------------------------------------------------------------------------
   release-kernel:
     name: Release Kernel Runtime
-    needs: [build-runtime-linux-arm64, build-runtime-linux-amd64, build-runtime-macos-arm64]
-    runs-on: linux-amd64-cpu8
+    needs: [build-runtime-linux-amd64]
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
       contents: write
@@ -195,9 +91,7 @@ jobs:
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
         with:
           subject-path: |
-            release/vm-runtime-linux-aarch64.tar.zst
             release/vm-runtime-linux-x86_64.tar.zst
-            release/vm-runtime-darwin-aarch64.tar.zst
 
       - name: Ensure vm-runtime tag exists
         env:
@@ -254,18 +148,14 @@ jobs:
 
             | Platform | Artifact |
             |----------|----------|
-            | Linux ARM64 | `vm-runtime-linux-aarch64.tar.zst` |
             | Linux x86_64 | `vm-runtime-linux-x86_64.tar.zst` |
-            | macOS ARM64 | `vm-runtime-darwin-aarch64.tar.zst` |
 
             ### Verify
 
             ```bash
-            gh release download vm-runtime -R NVIDIA/OpenShell -p vm-runtime-linux-x86_64.tar.zst
-            gh attestation verify vm-runtime-linux-x86_64.tar.zst -R NVIDIA/OpenShell
+            gh release download vm-runtime -R ${{ github.repository }} -p vm-runtime-linux-x86_64.tar.zst
+            gh attestation verify vm-runtime-linux-x86_64.tar.zst -R ${{ github.repository }}
             ```
 
           files: |
-            release/vm-runtime-linux-aarch64.tar.zst
             release/vm-runtime-linux-x86_64.tar.zst
-            release/vm-runtime-darwin-aarch64.tar.zst
