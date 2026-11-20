@@ -64,6 +64,9 @@ jobs:
       - name: Add clippy
         run: rustup component add clippy
       - uses: Swatinem/rust-cache@bc2d2e71bd35c5549942babaa51a89c586b981d1 # v2.8.1
+      # The VM driver's image preparation tests build ext4 images with mke2fs.
+      - name: Install e2fsprogs
+        run: sudo apt-get install -y --no-install-recommends e2fsprogs
       - name: Format
         run: cargo fmt --all --check
       - name: Lint
