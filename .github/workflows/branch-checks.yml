@@ -36,9 +36,9 @@ env:
   # deb-external-docker-driver installer. Move it with the openshell-* git rev in Cargo.toml.
   OPENSHELL_REV: ${{ inputs.openshell-rev || '498a0bb3eb92ae1a60ec459e12ce4657b8ee6af2' }}
   # A Branch E2E run of that commit, whose artifacts the lane reuses. Its artifacts expire
-  # (5 days), and OpenShell only runs Branch E2E on pull-request branches, so there is no
-  # default: set it here when bumping OPENSHELL_REV, or pass one through workflow_dispatch.
-  OPENSHELL_RUN_ID: ${{ inputs.openshell-run-id || '' }}
+  # (5 days); dispatch Branch E2E on OpenShell main for a fresh run and set its id here, or pass
+  # one through workflow_dispatch when it goes stale.
+  OPENSHELL_RUN_ID: ${{ inputs.openshell-run-id || '44701097193' }}
 
 jobs:
   license-headers:
