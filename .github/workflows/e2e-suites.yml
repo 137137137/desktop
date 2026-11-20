@@ -158,7 +158,7 @@ jobs:
           # Retry dependency preparation, then run the suites once.
           nix build --no-link .#openshell-test-runner || nix build --no-link .#openshell-test-runner
           program=artifacts/prebuilt-conformance/openshell-conformance
-          chmod +x "$program" artifacts/external-drivers/x86_64-unknown-linux-gnu/openshell-driver-docker
+          chmod +x "$program" artifacts/external-drivers/x86_64-unknown-linux-gnu/*
           "$program" list > /dev/null
           nix run .#openshell-test-runner -- run \
             --environment "${ENVIRONMENT}" \

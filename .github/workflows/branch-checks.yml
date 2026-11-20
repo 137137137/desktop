@@ -74,109 +74,38 @@ jobs:
       - name: Test
         run: cargo test --workspace --locked
 
-  # The external drivers from this repository, linked for the guest like OpenShell's other
-  # external drivers (gnu), staged the way the tmachine installers expect them.
-  build-driver:
-    name: openshell-driver-${{ matrix.driver }} (x86_64-unknown-linux-gnu)
-    runs-on: ubuntu-24.04
-    timeout-minutes: 45
-    strategy:
-      fail-fast: false
-      matrix:
-        driver: [docker, podman]
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Install the pinned toolchain
-        run: rustup show active-toolchain || rustup toolchain install
-      - uses: Swatinem/rust-cache@bc2d2e71bd35c5549942babaa51a89c586b981d1 # v2.8.1
-        with:
-          key: driver-${{ matrix.driver }}
-      - run: cargo build --release --locked -p openshell-driver-${{ matrix.driver }}
-      - name: Stage the driver
-        run: install -D -m 0755 target/release/openshell-driver-${{ matrix.driver }} artifacts/external-drivers/x86_64-unknown-linux-gnu/openshell-driver-${{ matrix.driver }}
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
-        with:
-          name: openshell-driver-${{ matrix.driver }}-x86_64-unknown-linux-gnu
-          path: artifacts
-          compression-level: 0
-          if-no-files-found: error
+  # The binaries of this repository, built as OpenShell builds its release binaries
+  # (build-binaries-linux.yml): the external drivers for the guest, and the VM guest init.
+  build-binaries-linux:
+    name: Build Linux binaries
+    permissions:
+      contents: read
+    uses: ./.github/workflows/build-binaries-linux.yml
+    secrets: inherit
 
-  # The VM driver embeds the VM runtime (libkrun, the kernel, umoci) and the sandbox supervisor
-  # and init, so it is built from those pieces: the runtime from the vm-runtime release, and
-  # openshell-sandbox, openshell-supervisor and openshell-vm-init from the OpenShell Branch E2E
-  # run that the conformance lane reuses. Nothing from OpenShell is built here. Like the lane,
-  # this fails if the run's artifacts are gone.
-  build-vm-driver:
-    name: openshell-driver-vm (${{ matrix.triple }})
-    runs-on: ${{ matrix.runner }}
-    timeout-minutes: 60
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - triple: x86_64-unknown-linux-gnu
-            arch: x86_64
-            platform: linux-x86_64
-            runner: ubuntu-24.04
-            supervisor: x86_64-unknown-linux-gnu
-          - triple: aarch64-apple-darwin
-            arch: aarch64
-            platform: darwin-aarch64
-            runner: macos-15
-            supervisor: aarch64-apple-darwin
-    env:
-      GH_TOKEN: ${{ secrets.OPENSHELL_ARTIFACTS_TOKEN || github.token }}
-      OPENSHELL_VM_RUNTIME_COMPRESSED_DIR: ${{ github.workspace }}/vm-runtime-compressed
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Require the OpenShell run
-        run: |
-          if [ -z "${OPENSHELL_RUN_ID}" ]; then
-            echo "::error::No OpenShell Branch E2E run id: set OPENSHELL_RUN_ID to a run of ${OPENSHELL_REV}, or pass openshell-run-id."
-            exit 1
-          fi
-      - name: Install zstd
-        if: runner.os == 'macOS'
-        run: brew install zstd
-      - name: Install the pinned toolchain
-        run: rustup show active-toolchain || rustup toolchain install
-      - uses: Swatinem/rust-cache@bc2d2e71bd35c5549942babaa51a89c586b981d1 # v2.8.1
-        with:
-          key: vm-driver-${{ matrix.triple }}
-      # The runtime is still OpenShell's release: this repository's own release workflow only
-      # builds Linux x86_64 and has not been run yet. Point this at this repository once it has.
-      - name: Download the VM runtime
-        env:
-          VM_RUNTIME_REPOSITORY: NVIDIA/OpenShell
-        run: tasks/scripts/vm/download-kernel-runtime.sh --platform ${{ matrix.platform }}
-      # The guest is always Linux musl, whatever the host.
-      - name: Download openshell-sandbox, openshell-supervisor and openshell-vm-init
-        run: |
-          for name in \
-            "openshell-sandbox-${{ matrix.arch }}-unknown-linux-musl:openshell-sandbox" \
-            "openshell-supervisor-${{ matrix.supervisor }}:openshell-supervisor" \
-            "openshell-vm-init-${{ matrix.arch }}-unknown-linux-musl:openshell-vm-init"; do
-            artifact=${name%%:*}
-            binary=${name##*:}
-            gh run download "${OPENSHELL_RUN_ID}" -R NVIDIA/OpenShell -n "${artifact}" -D "inputs/${binary}"
-            zstd -19 -T0 -f "inputs/${binary}/${binary}" -o "${OPENSHELL_VM_RUNTIME_COMPRESSED_DIR}/${binary}.zst"
-          done
-      - run: cargo build --release --locked -p openshell-driver-vm
-      - name: Sign with the hypervisor entitlement
-        if: runner.os == 'macOS'
-        run: /usr/bin/codesign --entitlements crates/openshell-driver-vm/entitlements.plist --force -s - target/release/openshell-driver-vm
-      - name: Check the binary runs
-        run: target/release/openshell-driver-vm --version
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
-        with:
-          name: openshell-driver-vm-${{ matrix.triple }}
-          path: target/release/openshell-driver-vm
-          compression-level: 0
-          if-no-files-found: error
+  # The VM driver, from the flake's hash-pinned VM runtime, the guest init built above, and
+  # openshell-sandbox and openshell-supervisor from the OpenShell run the conformance lane reuses.
+  # The env context is not available in `with`, so the run id default is repeated from
+  # OPENSHELL_RUN_ID above; keep them together.
+  build-vm-driver-linux:
+    name: Build Linux VM driver
+    needs: build-binaries-linux
+    permissions:
+      contents: read
+    uses: ./.github/workflows/build-vm-driver-linux.yml
+    with:
+      openshell-run-id: ${{ inputs.openshell-run-id || '44701097193' }}
+    secrets: inherit
+
+  build-vm-driver-macos:
+    name: Build macOS VM driver
+    needs: build-binaries-linux
+    permissions:
+      contents: read
+    uses: ./.github/workflows/build-vm-driver-macos.yml
+    with:
+      openshell-run-id: ${{ inputs.openshell-run-id || '44701097193' }}
+    secrets: inherit
 
   # Stages the inputs the way OpenShell's prepare-integration job does: its packaged gateway and
   # CLI, runtime images and test workload image, its prebuilt openshell-conformance, and the
@@ -184,7 +113,7 @@ jobs:
   # if the run's artifacts are gone this fails, and a fresh run id must be passed.
   prepare-inputs:
     name: Prepare integration inputs
-    needs: build-driver
+    needs: build-binaries-linux
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -226,13 +155,14 @@ jobs:
           run-id: ${{ env.OPENSHELL_RUN_ID }}
           github-token: ${{ secrets.OPENSHELL_ARTIFACTS_TOKEN || github.token }}
 
-      # Replaces the external drivers OpenShell staged, if its run built them.
+      # Replaces the external drivers OpenShell staged, if its run built them. The artifacts hold
+      # the bare binaries, so put them where the tmachine installers look.
       - name: Download the drivers
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
         with:
           pattern: openshell-driver-@(docker|podman)-x86_64-unknown-linux-gnu
           merge-multiple: true
-          path: artifacts
+          path: artifacts/external-drivers/x86_64-unknown-linux-gnu
 
       - name: Upload the integration inputs
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
@@ -259,7 +189,7 @@ jobs:
   required:
     name: Required checks
     if: always()
-    needs: [license-headers, rust, build-vm-driver, conformance-integration]
+    needs: [license-headers, rust, build-vm-driver-linux, build-vm-driver-macos, conformance-integration]
     runs-on: ubuntu-24.04
     steps:
       - name: Fail unless every job succeeded
