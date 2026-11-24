@@ -15,11 +15,11 @@ on:
   workflow_dispatch:
     inputs:
       openshell-rev:
-        description: NVIDIA/OpenShell commit that provides tmachine, the gateway and the conformance suite
+        description: ai-openshell/openshell commit that provides tmachine, the gateway and the conformance suite
         required: false
         type: string
       openshell-run-id:
-        description: NVIDIA/OpenShell Branch E2E run of openshell-rev whose artifacts to reuse
+        description: ai-openshell/openshell Branch E2E run of openshell-rev whose artifacts to reuse
         required: false
         type: string
 
@@ -34,11 +34,11 @@ env:
   CARGO_TERM_COLOR: always
   # The OpenShell commit the conformance lane tests against: a commit of main, which has the
   # deb-external-docker-driver installer. Move it with the openshell-* git rev in Cargo.toml.
-  OPENSHELL_REV: ${{ inputs.openshell-rev || '498a0bb3eb92ae1a60ec459e12ce4657b8ee6af2' }}
+  OPENSHELL_REV: ${{ inputs.openshell-rev || 'cf4f4267d5f63d37c7502da23c649411c2f7f9a3' }}
   # A Branch E2E run of that commit, whose artifacts the lane reuses. Its artifacts expire
   # (5 days); dispatch Branch E2E on OpenShell main for a fresh run and set its id here, or pass
   # one through workflow_dispatch when it goes stale.
-  OPENSHELL_RUN_ID: ${{ inputs.openshell-run-id || '44701097193' }}
+  OPENSHELL_RUN_ID: ${{ inputs.openshell-run-id || '45373031707' }}
 
 jobs:
   license-headers:
@@ -94,7 +94,7 @@ jobs:
       contents: read
     uses: ./.github/workflows/build-vm-driver-linux.yml
     with:
-      openshell-run-id: ${{ inputs.openshell-run-id || '44701097193' }}
+      openshell-run-id: ${{ inputs.openshell-run-id || '45373031707' }}
     secrets: inherit
 
   build-vm-driver-macos:
@@ -104,7 +104,7 @@ jobs:
       contents: read
     uses: ./.github/workflows/build-vm-driver-macos.yml
     with:
-      openshell-run-id: ${{ inputs.openshell-run-id || '44701097193' }}
+      openshell-run-id: ${{ inputs.openshell-run-id || '45373031707' }}
     secrets: inherit
 
   # Stages the inputs the way OpenShell's prepare-integration job does: its packaged gateway and
@@ -125,14 +125,14 @@ jobs:
             echo "::error::No OpenShell Branch E2E run id: set OPENSHELL_RUN_ID to a run of ${OPENSHELL_REV}, or pass openshell-run-id."
             exit 1
           fi
-          names=$(gh api "repos/NVIDIA/OpenShell/actions/runs/${OPENSHELL_RUN_ID}/artifacts" --paginate \
+          names=$(gh api "repos/ai-openshell/openshell/actions/runs/${OPENSHELL_RUN_ID}/artifacts" --paginate \
             -q '.artifacts[] | select(.expired | not) | .name' 2>&1) || {
-            echo "::error::Could not list the artifacts of NVIDIA/OpenShell run ${OPENSHELL_RUN_ID}: ${names}"
+            echo "::error::Could not list the artifacts of ai-openshell/openshell run ${OPENSHELL_RUN_ID}: ${names}"
             exit 1
           }
           for want in openshell-tmachine-inputs openshell-conformance-x86_64-unknown-linux-musl; do
             grep -qx "$want" <<< "$names" || {
-              echo "::error::NVIDIA/OpenShell run ${OPENSHELL_RUN_ID} has no unexpired artifact ${want}. Pass a recent Branch E2E run of ${OPENSHELL_REV} as openshell-run-id."
+              echo "::error::ai-openshell/openshell run ${OPENSHELL_RUN_ID} has no unexpired artifact ${want}. Pass a recent Branch E2E run of ${OPENSHELL_REV} as openshell-run-id."
               exit 1
             }
           done
@@ -142,7 +142,7 @@ jobs:
         with:
           name: openshell-tmachine-inputs
           path: artifacts
-          repository: NVIDIA/OpenShell
+          repository: ai-openshell/openshell
           run-id: ${{ env.OPENSHELL_RUN_ID }}
           github-token: ${{ secrets.OPENSHELL_ARTIFACTS_TOKEN || github.token }}
 
@@ -151,7 +151,7 @@ jobs:
         with:
           name: openshell-conformance-x86_64-unknown-linux-musl
           path: artifacts/prebuilt-conformance
-          repository: NVIDIA/OpenShell
+          repository: ai-openshell/openshell
           run-id: ${{ env.OPENSHELL_RUN_ID }}
           github-token: ${{ secrets.OPENSHELL_ARTIFACTS_TOKEN || github.token }}
 
@@ -184,7 +184,7 @@ jobs:
     uses: ./.github/workflows/e2e-suites.yml
     with:
       family: conformance
-      openshell-rev: ${{ inputs.openshell-rev || '498a0bb3eb92ae1a60ec459e12ce4657b8ee6af2' }}
+      openshell-rev: ${{ inputs.openshell-rev || 'cf4f4267d5f63d37c7502da23c649411c2f7f9a3' }}
 
   required:
     name: Required checks

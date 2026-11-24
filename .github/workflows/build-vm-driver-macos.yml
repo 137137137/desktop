@@ -12,7 +12,7 @@ on:
   workflow_call:
     inputs:
       openshell-run-id:
-        description: NVIDIA/OpenShell Branch E2E run whose openshell-sandbox and the macOS openshell-supervisor artifacts to use
+        description: ai-openshell/openshell Branch E2E run whose openshell-sandbox and the macOS openshell-supervisor artifacts to use
         required: true
         type: string
       cargo-version:
@@ -66,8 +66,8 @@ jobs:
             echo "::error::No OpenShell Branch E2E run id was given"
             exit 1
           fi
-          gh run download "${OPENSHELL_RUN_ID}" -R NVIDIA/OpenShell -n "openshell-sandbox-${ARCH}-unknown-linux-musl" -D sandbox
-          gh run download "${OPENSHELL_RUN_ID}" -R NVIDIA/OpenShell -n "openshell-supervisor-${ARCH}-apple-darwin" -D supervisor
+          gh run download "${OPENSHELL_RUN_ID}" -R ai-openshell/openshell -n "openshell-sandbox-${ARCH}-unknown-linux-musl" -D sandbox
+          gh run download "${OPENSHELL_RUN_ID}" -R ai-openshell/openshell -n "openshell-supervisor-${ARCH}-apple-darwin" -D supervisor
 
       - name: Download VM guest init
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1

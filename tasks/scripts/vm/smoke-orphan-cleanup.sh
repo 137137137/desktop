@@ -36,8 +36,8 @@ trap cleanup_stray EXIT
 
 build_binaries() {
     echo "==> Ensuring binaries are built"
-    # The gateway lives in NVIDIA/OpenShell; build it from a checkout at the pinned revision.
-    : "${OPENSHELL_DIR:?set OPENSHELL_DIR to a checkout of NVIDIA/OpenShell at the pinned revision}"
+    # The gateway lives in ai-openshell/openshell; build it from a checkout at the pinned revision.
+    : "${OPENSHELL_DIR:?set OPENSHELL_DIR to a checkout of ai-openshell/openshell at the pinned revision}"
     if [ ! -x "$OPENSHELL_DIR/target/debug/openshell-gateway" ]; then
         cargo build --manifest-path "$OPENSHELL_DIR/Cargo.toml" -p openshell-gateway >&2
     fi

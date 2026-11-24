@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: Copyright (c) 2025-2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0
 
-# The build environment for the desktop drivers, taken from NVIDIA/OpenShell's flake: the
+# The build environment for the desktop drivers, taken from ai-openshell/openshell's flake: the
 # development shell with its cross toolchains (gnu and musl for x86_64 and aarch64, native on
 # macOS) and the hash-pinned VM runtime. The CI builds the drivers in this shell, as OpenShell
 # builds its release binaries. Keep nixpkgs and rust-overlay in step with OpenShell's flake.lock

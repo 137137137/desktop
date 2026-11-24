@@ -20,7 +20,7 @@ on:
         type: string
         default: ""
       openshell-rev:
-        description: NVIDIA/OpenShell commit that provides tmachine; it must be the commit the inputs were built at
+        description: ai-openshell/openshell commit that provides tmachine; it must be the commit the inputs were built at
         required: true
         type: string
 
@@ -81,7 +81,7 @@ jobs:
       # tmachine, from the commit the inputs were built at.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          repository: NVIDIA/OpenShell
+          repository: ai-openshell/openshell
           ref: ${{ inputs.openshell-rev }}
           persist-credentials: false
 

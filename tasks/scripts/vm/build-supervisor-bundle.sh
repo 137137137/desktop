@@ -10,11 +10,11 @@ OUTPUT_DIR="${OPENSHELL_VM_RUNTIME_COMPRESSED_DIR:-${ROOT}/target/vm-runtime-com
 # shellcheck source=tasks/scripts/build-env.sh
 source "${ROOT}/tasks/scripts/build-env.sh"
 
-# openshell-sandbox and openshell-supervisor live in NVIDIA/OpenShell, not in this repository.
+# openshell-sandbox and openshell-supervisor live in ai-openshell/openshell, not in this repository.
 # Build them from a checkout of OpenShell at the revision pinned in Cargo.toml.
 if [ -z "${OPENSHELL_DIR:-}" ] || [ ! -f "${OPENSHELL_DIR}/Cargo.toml" ]; then
     PIN="$(sed -nE 's#^openshell-core = .*rev = "([0-9a-f]+)".*#\1#p' "${ROOT}/Cargo.toml")"
-    echo "ERROR: set OPENSHELL_DIR to a checkout of NVIDIA/OpenShell at ${PIN:-the pinned revision}" >&2
+    echo "ERROR: set OPENSHELL_DIR to a checkout of ai-openshell/openshell at ${PIN:-the pinned revision}" >&2
     exit 1
 fi
 

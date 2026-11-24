@@ -2,7 +2,7 @@
 # SPDX-FileCopyrightText: Copyright (c) 2025-2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0
 #
-# Import a driver crate from NVIDIA/OpenShell together with its git history.
+# Import a driver crate from ai-openshell/openshell together with its git history.
 #
 #   scripts/import-driver-history.sh <openshell-checkout-or-url> <rev> [path...]
 #
