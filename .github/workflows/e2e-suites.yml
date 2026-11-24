@@ -50,11 +50,11 @@ jobs:
         run: |
           set -euo pipefail
           # Only amd64 for now: CI has no arm64 runner with KVM for tmachine, and the inputs
-          # are amd64. `driver` is the driver under test, run as an external service by the
-          # installer. The gateway is the name the installer registers with the CLI
+          # are amd64. `driver` is the driver under test; the prepared deb carries the build
+          # of it from this repository, which the packaged gateway launches. The gateway is the name the installer registers with the CLI
           # (`openshell` for the packaged installers).
           rows='[
-            {"driver":"docker","environment":"ubuntu-docker-rootful","installer":"deb-external-docker-driver","family":"conformance","package":"conformance","gateway":"openshell","runner":"ubuntu-24.04"}
+            {"driver":"docker","environment":"ubuntu-docker-rootful","installer":"deb","family":"conformance","package":"conformance","gateway":"openshell","runner":"ubuntu-24.04"}
           ]'
           matrix=$(jq -c --arg family "${FAMILY}" '{include: map(
               select($family == "" or .family == $family or (.family | startswith($family + "/")))
@@ -158,7 +158,7 @@ jobs:
           # Retry dependency preparation, then run the suites once.
           nix build --no-link .#openshell-test-runner || nix build --no-link .#openshell-test-runner
           program=artifacts/prebuilt-conformance/openshell-conformance
-          chmod +x "$program" artifacts/external-drivers/x86_64-unknown-linux-gnu/*
+          chmod +x "$program"
           "$program" list > /dev/null
           nix run .#openshell-test-runner -- run \
             --environment "${ENVIRONMENT}" \
