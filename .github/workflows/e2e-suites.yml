@@ -50,11 +50,14 @@ jobs:
         run: |
           set -euo pipefail
           # Only amd64 for now: CI has no arm64 runner with KVM for tmachine, and the inputs
-          # are amd64. `driver` is the driver under test; the prepared deb carries the build
-          # of it from this repository, which the packaged gateway launches. The gateway is the name the installer registers with the CLI
-          # (`openshell` for the packaged installers).
+          # are amd64. `driver` is the driver under test; the prepared deb and rpm carry the
+          # build of it from this repository, which the packaged gateway launches. The gateway
+          # is the name the installer registers with the CLI (`openshell` for the packaged
+          # installers). Docker runs on Ubuntu with the deb, Podman on Fedora with the rpm.
           rows='[
-            {"driver":"docker","environment":"ubuntu-docker-rootful","installer":"deb","family":"conformance","package":"conformance","gateway":"openshell","runner":"ubuntu-24.04"}
+            {"driver":"docker","environment":"ubuntu-docker-rootful","installer":"deb","family":"conformance","package":"conformance","gateway":"openshell","runner":"ubuntu-24.04"},
+            {"driver":"podman","environment":"fedora-podman-rootful","installer":"rpm","family":"conformance","package":"conformance","gateway":"openshell","runner":"ubuntu-24.04"},
+            {"driver":"podman","environment":"fedora-podman-rootless","installer":"rpm","family":"conformance","package":"conformance","gateway":"openshell","runner":"ubuntu-24.04"}
           ]'
           matrix=$(jq -c --arg family "${FAMILY}" '{include: map(
               select($family == "" or .family == $family or (.family | startswith($family + "/")))

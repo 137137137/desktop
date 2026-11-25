@@ -185,6 +185,50 @@ jobs:
           mv "${RUNNER_TEMP}/openshell.deb" "$deb"
           dpkg-deb -c "$deb" | grep openshell-driver-
 
+      # The same for the gateway rpm, which the Fedora Podman environments install. rpmrebuild
+      # rebuilds the package with the drivers replaced and everything else (metadata, scriptlets,
+      # file attributes) kept; it runs in a Fedora container, as the runner has no rpm tooling.
+      - name: Replace the drivers in the OpenShell rpm
+        env:
+          DRIVERS: ${{ runner.temp }}/drivers
+        run: |
+          set -euo pipefail
+          rpm_dir="${GITHUB_WORKSPACE}/artifacts/packages/rpm"
+          out="${RUNNER_TEMP}/rpm-out"
+          rm -rf "$out"
+          mkdir -p "$out"
+          cat > "${RUNNER_TEMP}/change-files.sh" <<'SCRIPT'
+          #!/bin/sh
+          # rpmrebuild runs this in the directory that holds the package's files.
+          set -eu
+          for driver in docker podman; do
+            target="./usr/libexec/openshell/openshell-driver-${driver}"
+            [ -f "$target" ] || { echo "the rpm has no ${target#.}; it predates the driver launch protocol" >&2; exit 1; }
+            install -m 0755 "/drivers/openshell-driver-${driver}" "$target"
+          done
+          SCRIPT
+          chmod +x "${RUNNER_TEMP}/change-files.sh"
+          docker run --rm \
+            --volume "${rpm_dir}:/in:ro" \
+            --volume "${out}:/out" \
+            --volume "${DRIVERS}:/drivers:ro" \
+            --volume "${RUNNER_TEMP}/change-files.sh:/change-files.sh:ro" \
+            --env "HOST_UID=$(id -u)" --env "HOST_GID=$(id -g)" \
+            quay.io/fedora/fedora:42 bash -euo pipefail -c '
+              dnf -y -q install rpmrebuild rpm-build
+              rpmrebuild --package --notest-install --directory /out \
+                --change-files=/change-files.sh /in/openshell-gateway.rpm
+              rebuilt=$(find /out -name "*.rpm")
+              [ "$(echo "$rebuilt" | wc -l)" -eq 1 ]
+              for driver in docker podman; do
+                rpm2cpio "$rebuilt" | cpio --extract --to-stdout "./usr/libexec/openshell/openshell-driver-${driver}" 2>/dev/null \
+                  | cmp - "/drivers/openshell-driver-${driver}"
+              done
+              chown -R "${HOST_UID}:${HOST_GID}" /out
+            '
+          rebuilt=$(find "$out" -name '*.rpm')
+          mv "$rebuilt" "${rpm_dir}/openshell-gateway.rpm"
+
       - name: Upload the integration inputs
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
         with:
