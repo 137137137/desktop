@@ -199,11 +199,11 @@ jobs:
           mkdir -p "$out"
           cat > "${RUNNER_TEMP}/change-files.sh" <<'SCRIPT'
           #!/bin/sh
-          # rpmrebuild runs this in the directory that holds the package's files.
+          # rpmrebuild runs this with the package's files under $RPM_BUILD_ROOT.
           set -eu
           for driver in docker podman; do
-            target="./usr/libexec/openshell/openshell-driver-${driver}"
-            [ -f "$target" ] || { echo "the rpm has no ${target#.}; it predates the driver launch protocol" >&2; exit 1; }
+            target="${RPM_BUILD_ROOT}/usr/libexec/openshell/openshell-driver-${driver}"
+            [ -f "$target" ] || { echo "the rpm has no ${target#"$RPM_BUILD_ROOT"}; it predates the driver launch protocol" >&2; exit 1; }
             install -m 0755 "/drivers/openshell-driver-${driver}" "$target"
           done
           SCRIPT
