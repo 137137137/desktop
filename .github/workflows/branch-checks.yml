@@ -34,11 +34,11 @@ env:
   CARGO_TERM_COLOR: always
   # The OpenShell commit the conformance lane tests against: a commit with the driver launch
   # protocol, which packages the drivers next to the gateway. Move it with the openshell-* git rev in Cargo.toml.
-  OPENSHELL_REV: ${{ inputs.openshell-rev || 'cf4f4267d5f63d37c7502da23c649411c2f7f9a3' }}
+  OPENSHELL_REV: ${{ inputs.openshell-rev || 'c23213af65abb12804324b986fab51da90601b26' }}
   # A Branch E2E run of that commit, whose artifacts the lane reuses. Its artifacts expire
   # (5 days); dispatch Branch E2E on OpenShell main for a fresh run and set its id here, or pass
   # one through workflow_dispatch when it goes stale.
-  OPENSHELL_RUN_ID: ${{ inputs.openshell-run-id || '45373031707' }}
+  OPENSHELL_RUN_ID: ${{ inputs.openshell-run-id || '45585447431' }}
 
 jobs:
   license-headers:
@@ -94,7 +94,7 @@ jobs:
       contents: read
     uses: ./.github/workflows/build-vm-driver-linux.yml
     with:
-      openshell-run-id: ${{ inputs.openshell-run-id || '45373031707' }}
+      openshell-run-id: ${{ inputs.openshell-run-id || '45585447431' }}
     secrets: inherit
 
   build-vm-driver-macos:
@@ -104,7 +104,7 @@ jobs:
       contents: read
     uses: ./.github/workflows/build-vm-driver-macos.yml
     with:
-      openshell-run-id: ${{ inputs.openshell-run-id || '45373031707' }}
+      openshell-run-id: ${{ inputs.openshell-run-id || '45585447431' }}
     secrets: inherit
 
   # Stages the inputs the way OpenShell's prepare-integration job does: its packaged gateway and
@@ -205,7 +205,7 @@ jobs:
     uses: ./.github/workflows/e2e-suites.yml
     with:
       family: conformance
-      openshell-rev: ${{ inputs.openshell-rev || 'cf4f4267d5f63d37c7502da23c649411c2f7f9a3' }}
+      openshell-rev: ${{ inputs.openshell-rev || 'c23213af65abb12804324b986fab51da90601b26' }}
 
   required:
     name: Required checks
