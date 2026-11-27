@@ -19,7 +19,11 @@ on:
         required: false
         type: string
       openshell-run-id:
-        description: ai-openshell/openshell Branch E2E run of openshell-rev whose artifacts to reuse
+        description: ai-openshell/openshell Branch E2E run of openshell-rev, for the VM driver builds (macOS inputs are not in the test-inputs bundle)
+        required: false
+        type: string
+      openshell-test-inputs:
+        description: ai-openshell/openshell commit whose published test-inputs bundle (ghcr) to reuse
         required: false
         type: string
 
@@ -35,10 +39,12 @@ env:
   # The OpenShell commit the conformance lane tests against: a commit with the driver launch
   # protocol, which packages the drivers next to the gateway. Move it with the openshell-* git rev in Cargo.toml.
   OPENSHELL_REV: ${{ inputs.openshell-rev || 'a138874f2e00ca061ddb80f84d9c4b42811f0909' }}
-  # A Branch E2E run of that commit, whose artifacts the lane reuses. Its artifacts expire
-  # (5 days); dispatch Branch E2E on OpenShell main for a fresh run and set its id here, or pass
-  # one through workflow_dispatch when it goes stale.
-  OPENSHELL_RUN_ID: ${{ inputs.openshell-run-id || '45585447431' }}
+  # The commit whose test-inputs bundle (ghcr.io/ai-openshell/openshell/test-inputs:<sha>) the
+  # lane reuses: tmachine inputs, the gateway packages and the prebuilt openshell-conformance. It is
+  # published for every OpenShell Release Dev and Branch E2E run, and does not expire. Until
+  # OpenShell publishes bundles from main, this is the head of ai-openshell/openshell#6015;
+  # move it to OPENSHELL_REV's main commit (or a later one) once that lands.
+  OPENSHELL_TEST_INPUTS: ${{ inputs.openshell-test-inputs || '573abe569813eff98e0ed2be24359ea31cdf3e1c' }}
 
 jobs:
   license-headers:
@@ -84,9 +90,9 @@ jobs:
     secrets: inherit
 
   # The VM driver, from the flake's hash-pinned VM runtime, the guest init built above, and
-  # openshell-sandbox and openshell-supervisor from the OpenShell run the conformance lane reuses.
-  # The env context is not available in `with`, so the run id default is repeated from
-  # OPENSHELL_RUN_ID above; keep them together.
+  # openshell-sandbox and openshell-supervisor from an OpenShell Branch E2E run (the macOS ones are not
+  # in the test-inputs bundle). Its artifacts expire (5 days): dispatch Branch E2E on OpenShell main and
+  # set its run id in both places below, or pass openshell-run-id through workflow_dispatch.
   build-vm-driver-linux:
     name: Build Linux VM driver
     needs: build-binaries-linux
@@ -109,51 +115,37 @@ jobs:
 
   # Stages the inputs the way OpenShell's prepare-integration job does: its packaged gateway and
   # CLI, runtime images and test workload image, its prebuilt openshell-conformance, with the
-  # drivers built here put into its deb, uploaded as one artifact. Nothing from OpenShell is built here;
-  # if the run's artifacts are gone this fails, and a fresh run id must be passed.
+  # drivers built here put into its deb and rpm, uploaded as one artifact. Nothing from OpenShell is
+  # built here; the inputs come from its published test-inputs bundle.
   prepare-inputs:
     name: Prepare integration inputs
     needs: build-binaries-linux
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
-      - name: Check the OpenShell run still has its artifacts
+      - name: Install ORAS
+        uses: oras-project/setup-oras@1d808f7d7f6995cc68b7bf507bfe5c5446e1dc9d # v2.0.0
+
+      # The bundle is a package of ai-openshell/openshell; a token that can read it is needed
+      # (OPENSHELL_ARTIFACTS_TOKEN needs read:packages, or the package grants this repository access).
+      - name: Download OpenShell's test inputs
         env:
           GH_TOKEN: ${{ secrets.OPENSHELL_ARTIFACTS_TOKEN || github.token }}
         run: |
-          if [ -z "${OPENSHELL_RUN_ID}" ]; then
-            echo "::error::No OpenShell Branch E2E run id: set OPENSHELL_RUN_ID to a run of ${OPENSHELL_REV}, or pass openshell-run-id."
-            exit 1
-          fi
-          names=$(gh api "repos/ai-openshell/openshell/actions/runs/${OPENSHELL_RUN_ID}/artifacts" --paginate \
-            -q '.artifacts[] | select(.expired | not) | .name' 2>&1) || {
-            echo "::error::Could not list the artifacts of ai-openshell/openshell run ${OPENSHELL_RUN_ID}: ${names}"
+          set -euo pipefail
+          ref="ghcr.io/ai-openshell/openshell/test-inputs:${OPENSHELL_TEST_INPUTS}"
+          echo "${GH_TOKEN}" | oras login ghcr.io -u "${GITHUB_ACTOR}" --password-stdin
+          bundle="${RUNNER_TEMP}/openshell-test-inputs"
+          rm -rf "$bundle"
+          mkdir -p "$bundle"
+          oras pull "$ref" --output "$bundle" || {
+            echo "::error::Could not pull ${ref}. Is there a Release Dev or Branch E2E run of that commit, and can the token read the package?"
             exit 1
           }
-          for want in openshell-tmachine-inputs openshell-conformance-x86_64-unknown-linux-musl; do
-            grep -qx "$want" <<< "$names" || {
-              echo "::error::ai-openshell/openshell run ${OPENSHELL_RUN_ID} has no unexpired artifact ${want}. Pass a recent Branch E2E run of ${OPENSHELL_REV} as openshell-run-id."
-              exit 1
-            }
-          done
-
-      - name: Download OpenShell's integration inputs
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
-        with:
-          name: openshell-tmachine-inputs
-          path: artifacts
-          repository: ai-openshell/openshell
-          run-id: ${{ env.OPENSHELL_RUN_ID }}
-          github-token: ${{ secrets.OPENSHELL_ARTIFACTS_TOKEN || github.token }}
-
-      - name: Download OpenShell's prebuilt openshell-conformance
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
-        with:
-          name: openshell-conformance-x86_64-unknown-linux-musl
-          path: artifacts/prebuilt-conformance
-          repository: ai-openshell/openshell
-          run-id: ${{ env.OPENSHELL_RUN_ID }}
-          github-token: ${{ secrets.OPENSHELL_ARTIFACTS_TOKEN || github.token }}
+          (cd "$bundle" && sha256sum --quiet -c SHA256SUMS)
+          mkdir -p artifacts/prebuilt-conformance
+          cp -a "$bundle/tmachine-inputs/." artifacts/
+          cp "$bundle"/conformance/openshell-conformance-x86_64-unknown-linux-musl/* artifacts/prebuilt-conformance/
 
       # The packaged gateway launches the drivers from /usr/libexec/openshell, so the drivers
       # under test replace the ones in OpenShell's deb, and the suites run on the plain `deb`
