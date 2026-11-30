@@ -15,10 +15,11 @@ name = "openshell-driver-docker"
 path = "src/main.rs"
 
 [dependencies]
-openshell-core = { workspace = true, default-features = false, features = ["driver-extraction", "otel", "clap"] }
-openshell-isolation-interface = { workspace = true }
-openshell-sandbox-backend = { workspace = true }
-openshell-otel = { workspace = true }
+openshell-core = { path = "../openshell-core", default-features = false, features = ["driver-extraction", "otel", "clap"] }
+openshell-isolation-interface = { path = "../openshell-isolation-interface" }
+openshell-sandbox-backend = { path = "../openshell-sandbox-backend" }
+openshell-driver-sdk = { path = "../openshell-driver-sdk" }
+openshell-otel = { path = "../openshell-otel" }
 
 opentelemetry = { workspace = true }
 opentelemetry_sdk = { workspace = true }
@@ -48,7 +49,9 @@ tar = "0.4"
 tempfile = "3"
 
 [dev-dependencies]
-openshell-otel-test-support = { workspace = true }
+hyper-util = { workspace = true }
+tower = { workspace = true }
+openshell-otel-test-support = { path = "../openshell-otel-test-support" }
 opentelemetry = { workspace = true }
 opentelemetry_sdk = { workspace = true, features = ["testing"] }
 prost-types = { workspace = true }
