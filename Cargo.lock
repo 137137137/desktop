@@ -1093,9 +1093,9 @@ checksum = "77ce24cb58228fbb8aa041425bb1050850ac19177686ea6e0f41a70416f56fdb"
 
 [[package]]
 name = "form_urlencoded"
-version = "1.2.2"
+version = "1.2.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "cb4cb245038516f5f85277875cdaa4f7d2c9a0fa0468de06ed190163b1581fcf"
+checksum = "afa489199eaffb1211795df1c6236ce1ad0d41a6fa45250add73e3b02420f06e"
 dependencies = [
  "percent-encoding",
 ]
@@ -1155,8 +1155,8 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1d930c203dd0b6ff06e0201a4a2fe9149b43c684fd4420555b26d21b1a02956f"
 dependencies = [
  "futures-core",
- "lock_api",
- "parking_lot",
+ "lock_api 0.4.14",
+ "parking_lot 0.12.5",
 ]
 
 [[package]]
@@ -1818,8 +1818,22 @@ version = "0.2.46"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "175dc66334db3b9ab9985bf8b61cfed50dc16d20964bb47f9e479adcae984a7f"
 dependencies = [
- "jiff-core",
- "jiff-static",
+ "jiff-core 0.1.8",
+ "jiff-static 0.2.46",
+ "log",
+ "portable-atomic",
+ "portable-atomic-util",
+ "serde_core",
+]
+
+[[package]]
+name = "jiff"
+version = "1.0.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "107f2e89536b6818514025f6787b0d94d819e54fe3b40365275fc753de485b3f"
+dependencies = [
+ "jiff-core 1.0.2",
+ "jiff-static 1.0.3",
  "log",
  "portable-atomic",
  "portable-atomic-util",
@@ -1836,15 +1850,36 @@ dependencies = [
 ]
 
 [[package]]
+name = "jiff-core"
+version = "1.0.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "d44c923edf2bf456a982253f1a9ee1f6e89e421dffd0065d9b9a581da0def58f"
+dependencies = [
+ "log",
+]
+
+[[package]]
 name = "jiff-static"
 version = "0.2.46"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c7b1af7547d47354bc438d797e3854601bde8f8d185780c5ba4ab27afa54f1ba"
 dependencies = [
- "jiff-core",
+ "jiff-core 0.1.8",
  "proc-macro2",
  "quote",
  "syn 2.0.119",
+]
+
+[[package]]
+name = "jiff-static"
+version = "1.0.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "4996f71e569e3a3e32b925c28ef8f0027dc30bb1d594b33eeda409eea185f5c8"
+dependencies = [
+ "jiff-core 1.0.2",
+ "proc-macro2",
+ "quote",
+ "syn 3.0.10",
 ]
 
 [[package]]
@@ -1977,7 +2012,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ab0d13801242174b1f3966907c3f32039f2d6b36c7ce82c61225d66ed5d1eb70"
 dependencies = [
  "base64 0.22.1",
- "jiff",
+ "jiff 0.2.46",
  "serde",
  "serde_json",
 ]
@@ -1999,9 +2034,9 @@ checksum = "a4933f3f57a8e9d9da04db23fb153356ecaf00cbd14aee46279c33dc80925c37"
 
 [[package]]
 name = "kube"
-version = "5.0.0"
+version = "5.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c73b082f549411623a4f8949bd24dcaedacb1511379c461c76d579fde301d021"
+checksum = "f95e1a9107878bef32cfbe2e5e084584db832c9616df9981adc4673f9fb1c853"
 dependencies = [
  "k8s-openapi",
  "kube-client",
@@ -2012,9 +2047,9 @@ dependencies = [
 
 [[package]]
 name = "kube-client"
-version = "5.0.0"
+version = "5.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ae56b223bca490db1f1b115bfc606d411177511d7748d8cc019a7e3b2935430b"
+checksum = "703ee17477c86501627e83492895c06ab6fc2c55a319bb2fbc582ccae739ba67"
 dependencies = [
  "base64 0.23.1",
  "bytes",
@@ -2027,7 +2062,7 @@ dependencies = [
  "hyper-rustls",
  "hyper-timeout",
  "hyper-util",
- "jiff",
+ "jiff 0.2.46",
  "jsonpath-rust",
  "k8s-openapi",
  "kube-core",
@@ -2049,14 +2084,14 @@ dependencies = [
 
 [[package]]
 name = "kube-core"
-version = "5.0.0"
+version = "5.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "6de84b47fc1aa35ba0ef9059ef54b47c8b47f0979afd15487e525282f2d73fb9"
+checksum = "b5e9a9aa533b2f4106ac1ac45e168bb452325eb9e918d57335444f60bef34ffc"
 dependencies = [
  "derive_more",
  "form_urlencoded",
  "http",
- "jiff",
+ "jiff 0.2.46",
  "json-patch",
  "k8s-openapi",
  "schemars",
@@ -2068,9 +2103,9 @@ dependencies = [
 
 [[package]]
 name = "kube-derive"
-version = "5.0.0"
+version = "5.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "de1fb46ac34371491ac0277c13e0e1bb9288000e64c86ca3d91343754818e64e"
+checksum = "cedc991dbe7757a646098dead35e070e13ce66e2996b02162ac7f97eb97f4d6e"
 dependencies = [
  "darling 0.24.1",
  "proc-macro2",
@@ -2082,9 +2117,9 @@ dependencies = [
 
 [[package]]
 name = "kube-runtime"
-version = "5.0.0"
+version = "5.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9dea60005024b6ec1819c426209aa29b9eaca64f6b3988ab73c55f43fa484392"
+checksum = "ca78d9eeb4674eb75e381e6a956e8a5005942928dec87de4db9ef9701af8a637"
 dependencies = [
  "ahash",
  "async-broadcast",
@@ -2097,7 +2132,7 @@ dependencies = [
  "json-patch",
  "k8s-openapi",
  "kube-client",
- "parking_lot",
+ "parking_lot 0.13.0",
  "pin-project",
  "serde",
  "serde_json",
@@ -2172,6 +2207,15 @@ name = "lock_api"
 version = "0.4.14"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "224399e74b87b5f3557511d98dff8b14089b3dadafcab6bb93eab67d3aace965"
+dependencies = [
+ "scopeguard",
+]
+
+[[package]]
+name = "lock_api"
+version = "0.5.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "65d91b22da179613dcf4d6ec8349563f52a363f6849e03b00dd0a185ec4a59af"
 dependencies = [
  "scopeguard",
 ]
@@ -2506,16 +2550,26 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "384b8ab6d37215f3c5301a95a4accb5d64aa607f1fcb26a11b5303878451b4fe"
 
 [[package]]
+name = "openshell-container-runtime"
+version = "0.0.0"
+dependencies = [
+ "nix",
+ "openshell-core",
+ "rustix",
+ "serde_json",
+]
+
+[[package]]
 name = "openshell-core"
 version = "0.0.0"
-source = "git+https://github.com/NVIDIA/OpenShell?rev=498a0bb3eb92ae1a60ec459e12ce4657b8ee6af2#498a0bb3eb92ae1a60ec459e12ce4657b8ee6af2"
+source = "git+https://github.com/ai-openshell/openshell?rev=ee006bb8015b1451b696021d6bddaa9d725bd306#ee006bb8015b1451b696021d6bddaa9d725bd306"
 dependencies = [
  "async-trait",
  "base64 0.22.1",
- "chrono",
  "clap",
  "glob",
  "ipnet",
+ "jiff 1.0.3",
  "jsonwebtoken",
  "libc",
  "miette",
@@ -2539,6 +2593,7 @@ dependencies = [
  "thiserror",
  "tokio",
  "tokio-stream",
+ "tokio-util",
  "tonic",
  "tonic-prost",
  "tonic-prost-build",
@@ -2546,13 +2601,14 @@ dependencies = [
  "tracing",
  "url",
  "uuid",
+ "windows-sys 0.61.2",
  "zeroize",
 ]
 
 [[package]]
 name = "openshell-crypto"
 version = "0.0.0"
-source = "git+https://github.com/NVIDIA/OpenShell?rev=498a0bb3eb92ae1a60ec459e12ce4657b8ee6af2#498a0bb3eb92ae1a60ec459e12ce4657b8ee6af2"
+source = "git+https://github.com/ai-openshell/openshell?rev=ee006bb8015b1451b696021d6bddaa9d725bd306#ee006bb8015b1451b696021d6bddaa9d725bd306"
 dependencies = [
  "aws-lc-rs",
  "jsonwebtoken",
@@ -2576,9 +2632,11 @@ dependencies = [
  "clap",
  "futures",
  "http",
+ "hyper-util",
  "libc",
  "miette",
  "openshell-core",
+ "openshell-driver-sdk",
  "openshell-isolation-interface",
  "openshell-otel",
  "openshell-otel-test-support",
@@ -2598,11 +2656,27 @@ dependencies = [
  "tokio-stream",
  "toml",
  "tonic",
+ "tower",
  "tower-http 0.6.11",
  "tracing",
  "tracing-opentelemetry",
  "tracing-subscriber",
  "url",
+]
+
+[[package]]
+name = "openshell-driver-launch"
+version = "0.0.0"
+source = "git+https://github.com/ai-openshell/openshell?rev=ee006bb8015b1451b696021d6bddaa9d725bd306#ee006bb8015b1451b696021d6bddaa9d725bd306"
+dependencies = [
+ "http",
+ "prost",
+ "protoc-bin-vendored",
+ "tokio",
+ "tonic",
+ "tonic-prost",
+ "tonic-prost-build",
+ "tower",
 ]
 
 [[package]]
@@ -2617,8 +2691,10 @@ dependencies = [
  "hyper-util",
  "miette",
  "nix",
+ "openshell-container-runtime",
  "openshell-core",
  "openshell-crypto",
+ "openshell-driver-sdk",
  "openshell-isolation-interface",
  "openshell-otel",
  "openshell-otel-test-support",
@@ -2637,13 +2713,34 @@ dependencies = [
  "thiserror",
  "tokio",
  "tokio-stream",
+ "toml",
  "tonic",
+ "tower",
  "tower-http 0.6.11",
  "tracing",
  "tracing-opentelemetry",
  "tracing-subscriber",
  "url",
  "uuid",
+]
+
+[[package]]
+name = "openshell-driver-sdk"
+version = "0.0.0"
+source = "git+https://github.com/ai-openshell/openshell?rev=ee006bb8015b1451b696021d6bddaa9d725bd306#ee006bb8015b1451b696021d6bddaa9d725bd306"
+dependencies = [
+ "http",
+ "libc",
+ "nix",
+ "openshell-core",
+ "openshell-crypto",
+ "openshell-driver-launch",
+ "openshell-otel",
+ "serde",
+ "serde_json",
+ "tokio",
+ "tonic",
+ "tracing",
 ]
 
 [[package]]
@@ -2656,14 +2753,17 @@ dependencies = [
  "flate2",
  "futures",
  "http",
+ "hyper-util",
  "libc",
  "libloading",
  "miette",
  "nix",
  "oci-client",
+ "openshell-container-runtime",
  "openshell-core",
  "openshell-crypto",
- "openshell-driver-podman",
+ "openshell-driver-launch",
+ "openshell-driver-sdk",
  "openshell-isolation-interface",
  "openshell-otel",
  "openshell-otel-test-support",
@@ -2685,7 +2785,9 @@ dependencies = [
  "tempfile",
  "tokio",
  "tokio-stream",
+ "toml",
  "tonic",
+ "tower",
  "tower-http 0.6.11",
  "tracing",
  "tracing-opentelemetry",
@@ -2697,7 +2799,7 @@ dependencies = [
 [[package]]
 name = "openshell-extension-core"
 version = "0.0.0"
-source = "git+https://github.com/NVIDIA/OpenShell?rev=498a0bb3eb92ae1a60ec459e12ce4657b8ee6af2#498a0bb3eb92ae1a60ec459e12ce4657b8ee6af2"
+source = "git+https://github.com/ai-openshell/openshell?rev=ee006bb8015b1451b696021d6bddaa9d725bd306#ee006bb8015b1451b696021d6bddaa9d725bd306"
 dependencies = [
  "hyper-util",
  "serde",
@@ -2710,7 +2812,7 @@ dependencies = [
 [[package]]
 name = "openshell-isolation-interface"
 version = "0.0.0"
-source = "git+https://github.com/NVIDIA/OpenShell?rev=498a0bb3eb92ae1a60ec459e12ce4657b8ee6af2#498a0bb3eb92ae1a60ec459e12ce4657b8ee6af2"
+source = "git+https://github.com/ai-openshell/openshell?rev=ee006bb8015b1451b696021d6bddaa9d725bd306#ee006bb8015b1451b696021d6bddaa9d725bd306"
 dependencies = [
  "openshell-core",
  "serde",
@@ -2722,9 +2824,9 @@ dependencies = [
 [[package]]
 name = "openshell-ocsf"
 version = "0.0.0"
-source = "git+https://github.com/NVIDIA/OpenShell?rev=498a0bb3eb92ae1a60ec459e12ce4657b8ee6af2#498a0bb3eb92ae1a60ec459e12ce4657b8ee6af2"
+source = "git+https://github.com/ai-openshell/openshell?rev=ee006bb8015b1451b696021d6bddaa9d725bd306#ee006bb8015b1451b696021d6bddaa9d725bd306"
 dependencies = [
- "chrono",
+ "jiff 1.0.3",
  "serde",
  "serde_json",
  "serde_repr",
@@ -2736,7 +2838,7 @@ dependencies = [
 [[package]]
 name = "openshell-otel"
 version = "0.0.0"
-source = "git+https://github.com/NVIDIA/OpenShell?rev=498a0bb3eb92ae1a60ec459e12ce4657b8ee6af2#498a0bb3eb92ae1a60ec459e12ce4657b8ee6af2"
+source = "git+https://github.com/ai-openshell/openshell?rev=ee006bb8015b1451b696021d6bddaa9d725bd306#ee006bb8015b1451b696021d6bddaa9d725bd306"
 dependencies = [
  "async-trait",
  "bytes",
@@ -2768,7 +2870,7 @@ dependencies = [
 [[package]]
 name = "openshell-otel-test-support"
 version = "0.0.0"
-source = "git+https://github.com/NVIDIA/OpenShell?rev=498a0bb3eb92ae1a60ec459e12ce4657b8ee6af2#498a0bb3eb92ae1a60ec459e12ce4657b8ee6af2"
+source = "git+https://github.com/ai-openshell/openshell?rev=ee006bb8015b1451b696021d6bddaa9d725bd306#ee006bb8015b1451b696021d6bddaa9d725bd306"
 dependencies = [
  "bytes",
  "http",
@@ -2792,7 +2894,7 @@ dependencies = [
 [[package]]
 name = "openshell-policy"
 version = "0.0.0"
-source = "git+https://github.com/NVIDIA/OpenShell?rev=498a0bb3eb92ae1a60ec459e12ce4657b8ee6af2#498a0bb3eb92ae1a60ec459e12ce4657b8ee6af2"
+source = "git+https://github.com/ai-openshell/openshell?rev=ee006bb8015b1451b696021d6bddaa9d725bd306#ee006bb8015b1451b696021d6bddaa9d725bd306"
 dependencies = [
  "hickory-proto",
  "miette",
@@ -2807,7 +2909,7 @@ dependencies = [
 [[package]]
 name = "openshell-policy-schema"
 version = "0.0.0"
-source = "git+https://github.com/NVIDIA/OpenShell?rev=498a0bb3eb92ae1a60ec459e12ce4657b8ee6af2#498a0bb3eb92ae1a60ec459e12ce4657b8ee6af2"
+source = "git+https://github.com/ai-openshell/openshell?rev=ee006bb8015b1451b696021d6bddaa9d725bd306#ee006bb8015b1451b696021d6bddaa9d725bd306"
 dependencies = [
  "miette",
  "noyalib",
@@ -2820,7 +2922,7 @@ dependencies = [
 [[package]]
 name = "openshell-sandbox-backend"
 version = "0.0.0"
-source = "git+https://github.com/NVIDIA/OpenShell?rev=498a0bb3eb92ae1a60ec459e12ce4657b8ee6af2#498a0bb3eb92ae1a60ec459e12ce4657b8ee6af2"
+source = "git+https://github.com/ai-openshell/openshell?rev=ee006bb8015b1451b696021d6bddaa9d725bd306#ee006bb8015b1451b696021d6bddaa9d725bd306"
 dependencies = [
  "async-trait",
  "bytes",
@@ -2852,7 +2954,7 @@ dependencies = [
 [[package]]
 name = "openshell-spiffe"
 version = "0.0.0"
-source = "git+https://github.com/NVIDIA/OpenShell?rev=498a0bb3eb92ae1a60ec459e12ce4657b8ee6af2#498a0bb3eb92ae1a60ec459e12ce4657b8ee6af2"
+source = "git+https://github.com/ai-openshell/openshell?rev=ee006bb8015b1451b696021d6bddaa9d725bd306#ee006bb8015b1451b696021d6bddaa9d725bd306"
 dependencies = [
  "async-trait",
  "base64 0.22.1",
@@ -2864,7 +2966,7 @@ dependencies = [
 [[package]]
 name = "openshell-vfio"
 version = "0.0.0"
-source = "git+https://github.com/NVIDIA/OpenShell?rev=498a0bb3eb92ae1a60ec459e12ce4657b8ee6af2#498a0bb3eb92ae1a60ec459e12ce4657b8ee6af2"
+source = "git+https://github.com/ai-openshell/openshell?rev=ee006bb8015b1451b696021d6bddaa9d725bd306#ee006bb8015b1451b696021d6bddaa9d725bd306"
 dependencies = [
  "serde",
  "serde_json",
@@ -2996,8 +3098,18 @@ version = "0.12.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "93857453250e3077bd71ff98b6a65ea6621a19bb0f559a85248955ac12c45a1a"
 dependencies = [
- "lock_api",
- "parking_lot_core",
+ "lock_api 0.4.14",
+ "parking_lot_core 0.9.12",
+]
+
+[[package]]
+name = "parking_lot"
+version = "0.13.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a9cf937ca4e1d0b7578784559063422fc39ae7c5a00f02471f2614d5486fd226"
+dependencies = [
+ "lock_api 0.5.0",
+ "parking_lot_core 0.10.0",
 ]
 
 [[package]]
@@ -3008,7 +3120,19 @@ checksum = "2621685985a2ebf1c516881c026032ac7deafcda1a2c9b7850dc81e3dfcb64c1"
 dependencies = [
  "cfg-if",
  "libc",
- "redox_syscall",
+ "redox_syscall 0.5.18",
+ "smallvec",
+ "windows-link",
+]
+
+[[package]]
+name = "parking_lot_core"
+version = "0.10.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "9cfff060068cc18aa7815010fcaf80c68c7fb9e85fc7f5c0f9bf142c21d19826"
+dependencies = [
+ "libc",
+ "redox_syscall 0.9.5",
  "smallvec",
  "windows-link",
 ]
@@ -3536,6 +3660,15 @@ name = "redox_syscall"
 version = "0.5.18"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ed2bf2547551a7053d6fdfafda3f938979645c44812fbfcda098faae3f1a362d"
+dependencies = [
+ "bitflags",
+]
+
+[[package]]
+name = "redox_syscall"
+version = "0.9.5"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "580c875845b41ecb1564ad1ae4703044cef774145e3d7a94dc2b3fa7c97868fd"
 dependencies = [
  "bitflags",
 ]
@@ -4163,7 +4296,7 @@ version = "0.9.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3763264f6b73151db08c50ff20d7d8a0b8796e021cdea7ceedad07b80155fa0e"
 dependencies = [
- "lock_api",
+ "lock_api 0.4.14",
 ]
 
 [[package]]
@@ -4489,7 +4622,7 @@ version = "0.3.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "96374855068f47402c3121c6eed88d29cb1de8f3ab27090e273e420bdabcf050"
 dependencies = [
- "parking_lot",
+ "parking_lot 0.12.5",
 ]
 
 [[package]]
@@ -4610,7 +4743,7 @@ dependencies = [
  "bytes",
  "libc",
  "mio",
- "parking_lot",
+ "parking_lot 0.12.5",
  "pin-project-lite",
  "signal-hook-registry",
  "socket2",
@@ -4659,6 +4792,7 @@ dependencies = [
  "bytes",
  "futures-core",
  "futures-sink",
+ "futures-util",
  "libc",
  "pin-project-lite",
  "slab",
@@ -5033,9 +5167,9 @@ checksum = "8ecb6da28b8a351d773b68d5825ac39017e680750f980f3a1a85cd8dd28a47c1"
 
 [[package]]
 name = "url"
-version = "2.5.8"
+version = "2.5.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ff67a8a4397373c3ef660812acab3268222035010ab8680ec4215f38ba3d0eed"
+checksum = "f00cd2407bb42c0ef17be88d4cf020f5cceffd121665bac9b8b9493a369b3b1a"
 dependencies = [
  "form_urlencoded",
  "idna",

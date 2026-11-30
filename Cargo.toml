@@ -13,16 +13,19 @@ license = "Apache-2.0"
 repository = "https://github.com/NVIDIA/OpenShell"
 
 [workspace.dependencies]
-# OpenShell platform crates, pinned to one commit of NVIDIA/OpenShell main.
-openshell-core = { git = "https://github.com/NVIDIA/OpenShell", rev = "498a0bb3eb92ae1a60ec459e12ce4657b8ee6af2" , default-features = false }
-openshell-isolation-interface = { git = "https://github.com/NVIDIA/OpenShell", rev = "498a0bb3eb92ae1a60ec459e12ce4657b8ee6af2" }
-openshell-sandbox-backend = { git = "https://github.com/NVIDIA/OpenShell", rev = "498a0bb3eb92ae1a60ec459e12ce4657b8ee6af2" }
-openshell-otel = { git = "https://github.com/NVIDIA/OpenShell", rev = "498a0bb3eb92ae1a60ec459e12ce4657b8ee6af2" }
-openshell-otel-test-support = { git = "https://github.com/NVIDIA/OpenShell", rev = "498a0bb3eb92ae1a60ec459e12ce4657b8ee6af2" }
-openshell-policy = { git = "https://github.com/NVIDIA/OpenShell", rev = "498a0bb3eb92ae1a60ec459e12ce4657b8ee6af2" }
-openshell-vfio = { git = "https://github.com/NVIDIA/OpenShell", rev = "498a0bb3eb92ae1a60ec459e12ce4657b8ee6af2" }
-openshell-crypto = { git = "https://github.com/NVIDIA/OpenShell", rev = "498a0bb3eb92ae1a60ec459e12ce4657b8ee6af2", default-features = false, features = ["aws-lc"] }
-openshell-driver-podman = { path = "crates/openshell-driver-podman" }
+# OpenShell platform crates, pinned to one commit of ai-openshell/openshell main. The commit has
+# the driver launch protocol and SDK (PR 5914), which the drivers here build on.
+openshell-core = { git = "https://github.com/ai-openshell/openshell", rev = "ee006bb8015b1451b696021d6bddaa9d725bd306", default-features = false }
+openshell-isolation-interface = { git = "https://github.com/ai-openshell/openshell", rev = "ee006bb8015b1451b696021d6bddaa9d725bd306" }
+openshell-sandbox-backend = { git = "https://github.com/ai-openshell/openshell", rev = "ee006bb8015b1451b696021d6bddaa9d725bd306" }
+openshell-otel = { git = "https://github.com/ai-openshell/openshell", rev = "ee006bb8015b1451b696021d6bddaa9d725bd306" }
+openshell-driver-sdk = { git = "https://github.com/ai-openshell/openshell", rev = "ee006bb8015b1451b696021d6bddaa9d725bd306" }
+openshell-driver-launch = { git = "https://github.com/ai-openshell/openshell", rev = "ee006bb8015b1451b696021d6bddaa9d725bd306" }
+openshell-otel-test-support = { git = "https://github.com/ai-openshell/openshell", rev = "ee006bb8015b1451b696021d6bddaa9d725bd306" }
+openshell-policy = { git = "https://github.com/ai-openshell/openshell", rev = "ee006bb8015b1451b696021d6bddaa9d725bd306" }
+openshell-vfio = { git = "https://github.com/ai-openshell/openshell", rev = "ee006bb8015b1451b696021d6bddaa9d725bd306" }
+openshell-crypto = { git = "https://github.com/ai-openshell/openshell", rev = "ee006bb8015b1451b696021d6bddaa9d725bd306", default-features = false, features = ["aws-lc"] }
+openshell-container-runtime = { path = "crates/openshell-container-runtime" }
 
 tokio = { version = "1.53.3", features = ["full"] }
 tonic = "0.14"
@@ -47,13 +50,14 @@ rustix = { version = "1.1", features = ["process"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 toml = "0.8"
+tower = "0.5"
 base64 = "0.22"
 sha2 = "0.10"
 rand = "0.9"
 futures = "0.3"
 bytes = "1"
 tokio-stream = "0.1"
-url = "2"
+url = "2.5.9"
 uuid = { version = "1.10", features = ["v4"] }
 
 [workspace.lints.rust]
