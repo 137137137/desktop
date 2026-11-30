@@ -38,13 +38,12 @@ env:
   CARGO_TERM_COLOR: always
   # The OpenShell commit the conformance lane tests against: a commit with the driver launch
   # protocol, which packages the drivers next to the gateway. Move it with the openshell-* git rev in Cargo.toml.
-  OPENSHELL_REV: ${{ inputs.openshell-rev || 'a138874f2e00ca061ddb80f84d9c4b42811f0909' }}
+  OPENSHELL_REV: ${{ inputs.openshell-rev || 'ee006bb8015b1451b696021d6bddaa9d725bd306' }}
   # The commit whose test-inputs bundle (ghcr.io/ai-openshell/openshell/test-inputs:<sha>) the
   # lane reuses: tmachine inputs, the gateway packages and the prebuilt openshell-conformance. It is
-  # published for every OpenShell Release Dev and Branch E2E run, and does not expire. Until
-  # OpenShell publishes bundles from main, this is the head of ai-openshell/openshell#6015;
-  # move it to OPENSHELL_REV's main commit (or a later one) once that lands.
-  OPENSHELL_TEST_INPUTS: ${{ inputs.openshell-test-inputs || '573abe569813eff98e0ed2be24359ea31cdf3e1c' }}
+  # published for OpenShell's Release Dev runs on main and for Branch E2E runs, and does not expire.
+  # Keep it at OPENSHELL_REV, which must be a commit with a published bundle.
+  OPENSHELL_TEST_INPUTS: ${{ inputs.openshell-test-inputs || 'ee006bb8015b1451b696021d6bddaa9d725bd306' }}
 
 jobs:
   license-headers:
@@ -92,7 +91,7 @@ jobs:
   # The VM driver, from the flake's hash-pinned VM runtime, the guest init built above, and
   # openshell-sandbox and openshell-supervisor from an OpenShell Branch E2E run (the macOS ones are not
   # in the test-inputs bundle). Its artifacts expire (5 days): dispatch Branch E2E on OpenShell main and
-  # set its run id in both places below, or pass openshell-run-id through workflow_dispatch.
+  # set its run id (the Release Dev run of a main commit also works) in both places below, or pass openshell-run-id through workflow_dispatch.
   build-vm-driver-linux:
     name: Build Linux VM driver
     needs: build-binaries-linux
@@ -100,7 +99,7 @@ jobs:
       contents: read
     uses: ./.github/workflows/build-vm-driver-linux.yml
     with:
-      openshell-run-id: ${{ inputs.openshell-run-id || '45585447431' }}
+      openshell-run-id: ${{ inputs.openshell-run-id || '46404414515' }}
     secrets: inherit
 
   build-vm-driver-macos:
@@ -110,7 +109,7 @@ jobs:
       contents: read
     uses: ./.github/workflows/build-vm-driver-macos.yml
     with:
-      openshell-run-id: ${{ inputs.openshell-run-id || '45585447431' }}
+      openshell-run-id: ${{ inputs.openshell-run-id || '46404414515' }}
     secrets: inherit
 
   # Stages the inputs the way OpenShell's prepare-integration job does: its packaged gateway and
@@ -244,7 +243,7 @@ jobs:
     uses: ./.github/workflows/e2e-suites.yml
     with:
       family: conformance
-      openshell-rev: ${{ inputs.openshell-rev || 'a138874f2e00ca061ddb80f84d9c4b42811f0909' }}
+      openshell-rev: ${{ inputs.openshell-rev || 'ee006bb8015b1451b696021d6bddaa9d725bd306' }}
 
   required:
     name: Required checks
