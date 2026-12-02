@@ -1,0 +1,95 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+[workspace]
+resolver = "2"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.94"
+license = "Apache-2.0"
+repository = "https://github.com/NVIDIA/OpenShell"
+
+[workspace.dependencies]
+# OpenShell platform crates, pinned to one commit of ai-openshell/openshell: the v0.1.11 release.
+# It has the driver launch protocol and SDK (PR 5914), which the drivers here build on, and the
+# openshell-container-runtime crate (PR 6023).
+openshell-core = { git = "https://github.com/ai-openshell/openshell", rev = "2b03ec2d43c574ebe8df85426ddb7ceb98fc50c2", default-features = false }
+openshell-isolation-interface = { git = "https://github.com/ai-openshell/openshell", rev = "2b03ec2d43c574ebe8df85426ddb7ceb98fc50c2" }
+openshell-sandbox-backend = { git = "https://github.com/ai-openshell/openshell", rev = "2b03ec2d43c574ebe8df85426ddb7ceb98fc50c2" }
+openshell-otel = { git = "https://github.com/ai-openshell/openshell", rev = "2b03ec2d43c574ebe8df85426ddb7ceb98fc50c2" }
+openshell-driver-sdk = { git = "https://github.com/ai-openshell/openshell", rev = "2b03ec2d43c574ebe8df85426ddb7ceb98fc50c2" }
+openshell-driver-launch = { git = "https://github.com/ai-openshell/openshell", rev = "2b03ec2d43c574ebe8df85426ddb7ceb98fc50c2" }
+openshell-otel-test-support = { git = "https://github.com/ai-openshell/openshell", rev = "2b03ec2d43c574ebe8df85426ddb7ceb98fc50c2" }
+openshell-policy = { git = "https://github.com/ai-openshell/openshell", rev = "2b03ec2d43c574ebe8df85426ddb7ceb98fc50c2" }
+openshell-vfio = { git = "https://github.com/ai-openshell/openshell", rev = "2b03ec2d43c574ebe8df85426ddb7ceb98fc50c2" }
+openshell-crypto = { git = "https://github.com/ai-openshell/openshell", rev = "2b03ec2d43c574ebe8df85426ddb7ceb98fc50c2", default-features = false, features = ["aws-lc"] }
+openshell-container-runtime = { path = "crates/openshell-container-runtime" }
+
+tokio = { version = "1.53.3", features = ["full"] }
+tonic = "0.14"
+prost = "0.14"
+prost-types = "0.14"
+tower-http = { version = "0.6", features = ["cors", "trace", "request-id"] }
+hyper = { version = "1.6", features = ["full"] }
+hyper-util = { version = "0.1", features = ["tokio", "server-auto"] }
+http = "1.2"
+http-body-util = "0.1"
+rcgen = { version = "0.14.10", default-features = false, features = ["pem"] }
+clap = { version = "4.5", features = ["derive", "env"] }
+miette = { version = "7", features = ["fancy"] }
+thiserror = "2"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
+opentelemetry = "0.33"
+opentelemetry_sdk = { version = "0.33", features = ["rt-tokio"] }
+tracing-opentelemetry = { version = "0.34", default-features = false, features = ["tracing-log"] }
+nix = { version = "0.29", features = ["signal", "process", "user", "fs", "term"] }
+rustix = { version = "1.1", features = ["process"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = "0.8"
+tower = "0.5"
+base64 = "0.22"
+sha2 = "0.10"
+rand = "0.9"
+futures = "0.3"
+bytes = "1"
+tokio-stream = "0.1"
+url = "2.5.9"
+uuid = { version = "1.10", features = ["v4"] }
+
+[workspace.lints.rust]
+unsafe_code = "warn"
+rust_2018_idioms = { level = "warn", priority = -1 }
+trivial_casts = "warn"
+trivial_numeric_casts = "warn"
+unused_lifetimes = "warn"
+unused_qualifications = "warn"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+nursery = { level = "warn", priority = -1 }
+module_name_repetitions = "allow"
+must_use_candidate = "allow"
+missing_errors_doc = "allow"
+missing_panics_doc = "allow"
+significant_drop_tightening = "allow"
+missing_const_for_fn = "allow"
+too_many_lines = "allow"
+needless_pass_by_value = "allow"
+ref_option = "allow"
+missing_fields_in_debug = "allow"
+
+[profile.release]
+strip = true
+
+[profile.dev]
+debug = 1
+
+# Unoptimized SHA-256 is ~10x slower; keep parity with OpenShell's dev profile.
+[profile.dev.package.sha2]
+opt-level = 3
