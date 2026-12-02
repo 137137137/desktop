@@ -17,10 +17,10 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  ci:
-    name: ci
+  license-headers:
+    name: License Headers
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -34,6 +34,15 @@ jobs:
           include: >-
             *.rs *.sh *.toml *.yml *.yaml *.json
           exclude: .github/workflows/release-vm-kernel.yml
+
+  rust:
+    name: Rust checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       # rust-toolchain.toml pins the toolchain; rustup installs it on first use.
       - name: Install the pinned toolchain
@@ -55,8 +64,8 @@ jobs:
       - name: Test
         run: cargo test --workspace
 
-  workflows:
-    name: workflows
+  workflow-lint:
+    name: Workflow lint
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
