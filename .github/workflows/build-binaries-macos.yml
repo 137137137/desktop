@@ -1,0 +1,56 @@
+# SPDX-License-Identifier: Apache-2.0
+
+# Builds the macOS binaries of this repository the way OpenShell's build-binaries-macos.yml builds
+# its release binaries: release profile, cargo-auditable, in the flake's development shell. Only the
+# drivers that run on a macOS host are built; the VM driver has its own workflow.
+
+name: Build macOS Binaries
+
+on:
+  workflow_call:
+    inputs:
+      cargo-version:
+        required: false
+        type: string
+        default: "0.0.0"
+      checkout-ref:
+        required: false
+        type: string
+        default: ""
+    secrets:
+      CACHIX_AUTH_TOKEN:
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: ${{ matrix.binary }} (${{ matrix.triple }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - package: openshell-driver-docker
+            binary: openshell-driver-docker
+            triple: aarch64-apple-darwin
+          - package: openshell-driver-podman
+            binary: openshell-driver-podman
+            triple: aarch64-apple-darwin
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ inputs.checkout-ref || github.sha }}
+      - uses: ./.github/actions/setup-nix
+        with:
+          prepare-shell: "true"
+          cachix-auth-token: ${{ secrets.CACHIX_AUTH_TOKEN }}
+      - uses: ./.github/actions/build-rust-binary
+        with:
+          package: ${{ matrix.package }}
+          binary: ${{ matrix.binary }}
+          triple: ${{ matrix.triple }}
+          cargo-version: ${{ inputs.cargo-version }}
