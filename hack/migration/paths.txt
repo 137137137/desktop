@@ -1,0 +1,9 @@
+crates/openshell-driver-docker
+crates/openshell-driver-podman
+crates/openshell-driver-vm
+crates/openshell-container-runtime
+e2e/configs/gateway/docker.toml
+e2e/configs/gateway/podman.toml
+tasks/vm.toml
+tasks/scripts/vm
+.github/workflows/release-vm-kernel.yml
