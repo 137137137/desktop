@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: Apache-2.0
+
+# The platform team owns the drivers until the desktop maintainers are named; OpenShell
+# maintainers review as a fallback.
+* @ai-openshell/maintainers
+
+# CI and the scripts it runs need an infra review.
+/.github/ @ai-openshell/infra
+/hack/ @ai-openshell/infra

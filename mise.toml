@@ -1,0 +1,35 @@
+# SPDX-License-Identifier: Apache-2.0
+
+# Tasks for the desktop drivers. Run `mise tasks` to list them. The Rust toolchain comes from
+# rust-toolchain.toml; mise pins the lint tools CI runs.
+
+min_version = { soft = "2026.9.9" }
+
+[settings]
+lockfile = true
+lockfile_platforms = ["linux-x64", "linux-arm64", "macos-arm64"]
+
+[tools]
+actionlint = "1.7.12"
+shellcheck = "0.11.0"
+zizmor = "1.32.0"
+
+[tasks.fmt]
+description = "Format the code"
+run = "cargo fmt --all"
+
+[tasks.ci]
+description = "Format check, lint and test, as CI runs them"
+run = [
+  "cargo fmt --all --check",
+  "cargo clippy --workspace --all-targets -- -D warnings",
+  "cargo test --workspace",
+]
+
+[tasks."workflows:check"]
+description = "Lint the GitHub workflows (actionlint with shellcheck, zizmor) and the hack/ scripts (shellcheck)"
+run = [
+  "actionlint",
+  "zizmor --offline --min-severity medium .github",
+  "shellcheck -x -S warning hack/migration/*.sh",
+]
