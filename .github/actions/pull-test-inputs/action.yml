@@ -1,0 +1,43 @@
+# SPDX-License-Identifier: Apache-2.0
+
+name: Pull OpenShell test inputs
+description: >-
+  Pull OpenShell's published test-inputs bundle (ghcr.io/ai-openshell/openshell/test-inputs:<sha>)
+  with ORAS and verify its SHA256SUMS. Nothing from OpenShell is built here. The bundle is a
+  package of ai-openshell/openshell: the token needs read:packages, or the package must grant this
+  repository access.
+
+inputs:
+  test-inputs:
+    description: ai-openshell/openshell commit whose published bundle to pull
+    required: true
+  token:
+    description: Token that can read the package
+    required: true
+  directory:
+    description: Directory to pull the bundle into (recreated)
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Install ORAS
+      uses: oras-project/setup-oras@1d808f7d7f6995cc68b7bf507bfe5c5446e1dc9d # v2.0.0
+
+    - name: Pull and verify the bundle
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.token }}
+        TEST_INPUTS: ${{ inputs.test-inputs }}
+        BUNDLE: ${{ inputs.directory }}
+      run: |
+        set -euo pipefail
+        ref="ghcr.io/ai-openshell/openshell/test-inputs:${TEST_INPUTS}"
+        echo "${GH_TOKEN}" | oras login ghcr.io -u "${GITHUB_ACTOR}" --password-stdin
+        rm -rf "$BUNDLE"
+        mkdir -p "$BUNDLE"
+        oras pull "$ref" --output "$BUNDLE" || {
+          echo "::error::Could not pull ${ref}. Is there a Release Dev or Branch E2E run of that commit, and can the token read the package?"
+          exit 1
+        }
+        (cd "$BUNDLE" && sha256sum --quiet -c SHA256SUMS)
